@@ -40,7 +40,9 @@ a { color: var(--orange-hi); }
 @keyframes drift { to { background-position: -190px 190px; } }
 .shoot {
   position: absolute; width: 140px; height: 2px; border-radius: 2px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff);
+  /* head on the left (leads the way down-left), tail fades out behind it on the right */
+  background: linear-gradient(90deg, #fff 0%, rgba(255, 255, 255, 0.75) 8%, rgba(255, 255, 255, 0));
+  box-shadow: -2px 0 8px 1px rgba(255, 255, 255, 0.55);
   opacity: 0; transform: rotate(-35deg);
 }
 .s1 { top: 12%; left: 70%; animation: shoot 9s linear infinite 1s; }
