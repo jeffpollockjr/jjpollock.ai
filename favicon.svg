@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#ff4d00"/>
-  <rect width="64" height="64" rx="14" fill="none" stroke="#17233b" stroke-width="4"/>
-  <text x="32" y="42" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#faf5ea" text-anchor="middle">JP</text>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a93ff"/><stop offset="1" stop-color="#4650b8"/></linearGradient></defs>
+  <rect width="64" height="64" rx="15" fill="url(#g)"/>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
+  <text x="32" y="42" font-family="Inter, Helvetica, Arial, sans-serif" font-size="27" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="-1">JP</text>
 </svg>

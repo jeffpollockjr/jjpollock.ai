@@ -4,14 +4,15 @@ Personal site for JJ Pollock. Static HTML, CSS, and JS. No build step.
 
 ## Pages
 
-- `index.html` - home with three links: About, Portfolio, Products & Services
+Dark, Linear-style theme (colors are variables at the top of `styles.css`).
+
+- `index.html` - home: hero, product window, featured tiles
 - `about.html` - who I am
 - `portfolio.html` - selected projects (Preferred Hands, Space Goats, AI Consulting)
-- `products.html` - Products & Services, with a Products / Services switch
-  (`products.html#services` opens the Services tab)
+- `products.html` - the product list, with filter chips
 - `product.html?p=SLUG` - the page for any product, built from `products.js`
 - `space-goats.html` - the Space Goats product page (space theme, styles in `space-goats/`)
-- `store.html`, `services.html`, `how-it-works.html` - old links, redirect to Products & Services
+- `store.html`, `services.html`, `how-it-works.html` - old links, redirect to `products.html`
 
 ## Editing products (one file: `products.js`)
 
@@ -30,7 +31,7 @@ Every product in the list and every product page comes from `products.js`.
 
 ## Booking
 
-All "Book a consultation" and "Book a call" buttons go to the Google Calendar appointment page.
+Every "Let's Chat" button goes to the Google Calendar appointment page.
 
 ## Publish
 

@@ -1,10 +1,19 @@
 // JJ Pollock - jjpollock.ai
-// Shared script for every page: footer year, mobile menu,
-// Products & Services tabs, product list, product pages.
-// Product content lives in products.js.
+// Shared script for every page: footer year, mobile menu, motion
+// (reveal on scroll, spotlight cards, cursor glow, tilt), product list
+// and product pages. Product content lives in products.js.
+//
+// Motion patterns adapted from public code: cursor-tracking spotlight cards
+// (DavidHDev/react-bits SpotlightCard, ofershap/spotlight-card), the CSS
+// mouse-gradient technique (Chalarangelo/30-seconds-of-code), and
+// IntersectionObserver scroll reveals. Cross-page fades use the browser's
+// View Transitions API (see styles.css).
 
 (function () {
-  // ---------- footer year ----------
+  document.documentElement.classList.remove("no-js");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dark = document.body.classList.contains("jj-dark");
+
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
@@ -27,6 +36,76 @@
     menu.addEventListener("click", function (e) { e.stopPropagation(); });
     document.addEventListener("click", close);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  }
+  if (!dark) return;
+
+  // ---------- background layers ----------
+  var glow = document.createElement("div"); glow.className = "cursor-glow"; glow.setAttribute("aria-hidden", "true");
+  var grid = document.createElement("div"); grid.className = "bg-grid"; grid.setAttribute("aria-hidden", "true");
+  var bar = document.createElement("div"); bar.className = "progress"; bar.setAttribute("aria-hidden", "true");
+  document.body.prepend(glow); document.body.prepend(grid); document.body.prepend(bar);
+
+  var raf = 0, mx = innerWidth / 2, my = 200;
+  window.addEventListener("pointermove", function (e) {
+    mx = e.clientX; my = e.clientY;
+    if (!raf) raf = requestAnimationFrame(function () {
+      raf = 0;
+      glow.style.setProperty("--mx", mx + "px");
+      glow.style.setProperty("--my", my + "px");
+    });
+  }, { passive: true });
+
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ")";
+  }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // ---------- spotlight cards + button glow (event delegation) ----------
+  document.addEventListener("pointermove", function (e) {
+    var t = e.target.closest && e.target.closest(".spot, .btn");
+    if (!t) return;
+    var r = t.getBoundingClientRect();
+    if (t.classList.contains("spot")) {
+      t.style.setProperty("--sx", (e.clientX - r.left) + "px");
+      t.style.setProperty("--sy", (e.clientY - r.top) + "px");
+    } else {
+      t.style.setProperty("--bx", (e.clientX - r.left) + "px");
+      t.style.setProperty("--by", (e.clientY - r.top) + "px");
+    }
+  }, { passive: true });
+
+  // ---------- reveal on scroll ----------
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
+  window.jjReveal = function (root) {
+    (root || document).querySelectorAll("[data-reveal]:not(.in)").forEach(function (n) {
+      if (io && !reduce) io.observe(n); else n.classList.add("in");
+    });
+  };
+  window.jjReveal();
+
+  // ---------- 3D tilt on the app window ----------
+  var win = document.querySelector(".window");
+  if (win && !reduce) {
+    var wrap = win.parentElement;
+    wrap.addEventListener("pointermove", function (e) {
+      var r = win.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      win.style.setProperty("--ry", ((px - 0.5) * 7).toFixed(2) + "deg");
+      win.style.setProperty("--rx", (4 - (py - 0.5) * 6).toFixed(2) + "deg");
+      win.style.setProperty("--gx", (px * 100) + "%");
+      win.style.setProperty("--gy", (py * 100) + "%");
+    });
+    wrap.addEventListener("pointerleave", function () {
+      win.style.setProperty("--ry", "0deg"); win.style.setProperty("--rx", "6deg");
+    });
+    window.addEventListener("scroll", function () {
+      var y = Math.min(1, Math.max(0, scrollY / 500));
+      if (!win.matches(":hover")) win.style.setProperty("--rx", (6 - y * 6).toFixed(2) + "deg");
+    }, { passive: true });
   }
 })();
 
@@ -163,15 +242,18 @@ var JJ = (function () {
 })();
 
 // ============================================================
-// PRODUCTS & SERVICES PAGE: tabs + product list
+// PRODUCTS PAGE: filter chips + product list
 // ============================================================
 (function () {
   var list = document.getElementById("product-list");
   if (!list || typeof PRODUCTS === "undefined") return;
 
-  PRODUCTS.forEach(function (p) {
-    var card = JJ.el("a", "product-card");
+  var cards = [];
+  PRODUCTS.forEach(function (p, i) {
+    var card = JJ.el("a", "product-card spot");
     card.href = JJ.href(p);
+    card.setAttribute("data-reveal", "");
+    card.style.setProperty("--i", String(Math.min(i, 8)));
     if (p.slug === "space-goats") card.className += " product-card-space";
 
     var body = JJ.el("div", "product-body");
@@ -186,40 +268,55 @@ var JJ = (function () {
     side.appendChild(price);
     side.appendChild(JJ.el("span", "product-more", "View details \u2192"));
 
+    card.appendChild(JJ.icon(p, "sm"));
     card.appendChild(body);
     card.appendChild(side);
-    card.insertBefore(JJ.icon(p, "sm"), body);
     list.appendChild(card);
+    cards.push({ p: p, el: card });
   });
+  if (window.jjReveal) window.jjReveal(list);
 
-  // Tabs
-  var tabs = { products: document.getElementById("tab-products"), services: document.getElementById("tab-services") };
-  var panels = { products: document.getElementById("panel-products"), services: document.getElementById("panel-services") };
-
-  function show(which, push) {
-    Object.keys(tabs).forEach(function (k) {
-      var on = k === which;
-      tabs[k].setAttribute("aria-selected", on ? "true" : "false");
-      tabs[k].tabIndex = on ? 0 : -1;
-      panels[k].hidden = !on;
+  // filters: All, Free, Paid, then each product kind
+  var bar = document.getElementById("filters");
+  if (bar) {
+    var kinds = [];
+    PRODUCTS.forEach(function (p) { if (p.kind && kinds.indexOf(p.kind) < 0) kinds.push(p.kind); });
+    var defs = [["All", function () { return true; }], ["Free", function (p) { return p.price === 0; }], ["Paid", function (p) { return p.price !== 0; }]];
+    kinds.forEach(function (k) { defs.push([k + "s", function (p) { return p.kind === k; }]); });
+    var chips = [];
+    defs.forEach(function (d, i) {
+      var c = JJ.el("button", "chip", d[0]);
+      c.type = "button";
+      c.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+      c.addEventListener("click", function () {
+        chips.forEach(function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
+        cards.forEach(function (it) { it.el.hidden = !d[1](it.p); });
+      });
+      chips.push(c);
+      bar.appendChild(c);
     });
-    if (push) history.replaceState(null, "", which === "services" ? "#services" : "#products");
   }
+})();
 
-  Object.keys(tabs).forEach(function (k) {
-    tabs[k].addEventListener("click", function () { show(k, true); });
-    tabs[k].addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        var other = k === "products" ? "services" : "products";
-        show(other, true);
-        tabs[other].focus();
-      }
-    });
+// ============================================================
+// HOME PAGE: mini product window
+// ============================================================
+(function () {
+  var box = document.getElementById("mini-list");
+  if (!box || typeof PRODUCTS === "undefined") return;
+  PRODUCTS.slice(0, 6).forEach(function (p, i) {
+    var a = JJ.el("a", "mini-row");
+    a.href = JJ.href(p);
+    a.style.setProperty("--i", String(i));
+    var mid = JJ.el("div");
+    mid.appendChild(JJ.el("div", "mini-name", p.name));
+    mid.appendChild(JJ.el("div", "mini-kind", p.kind || "Product"));
+    var tag = JJ.el("span", "mini-tag" + (JJ.isFree(p) ? " free" : ""), JJ.priceText(p));
+    a.appendChild(JJ.icon(p, "sm"));
+    a.appendChild(mid);
+    a.appendChild(tag);
+    box.appendChild(a);
   });
-
-  function fromHash() { show(location.hash === "#services" ? "services" : "products", false); }
-  window.addEventListener("hashchange", fromHash);
-  fromHash();
 })();
 
 // ============================================================
@@ -260,8 +357,7 @@ var JJ = (function () {
   var num = JJ.boughtNumber(p);
   var stat = JJ.el("p", "buy-stat");
   if (num !== null) {
-    var strong = JJ.el("strong", null, num);
-    stat.appendChild(strong);
+    stat.appendChild(JJ.el("strong", null, num));
     stat.appendChild(document.createTextNode(" " + (p.bought === 1 ? "person has " : "people have ") + (JJ.isFree(p) ? "downloaded this" : "bought this")));
   } else {
     stat.textContent = JJ.boughtText(p);
@@ -269,6 +365,8 @@ var JJ = (function () {
   buy.appendChild(stat);
   if (!JJ.isFree(p)) buy.appendChild(JJ.el("p", "buy-note", "Secure checkout with Stripe."));
 
+  main.setAttribute("data-reveal", "");
+  buy.setAttribute("data-reveal", ""); buy.style.setProperty("--i", "2");
   grid.appendChild(main);
   grid.appendChild(buy);
   root.appendChild(grid);
@@ -276,4 +374,5 @@ var JJ = (function () {
   var revBox = document.getElementById("reviews");
   var revSec = document.getElementById("reviews-section");
   if (revBox && JJ.reviews(p, revBox)) revSec.hidden = false;
+  if (window.jjReveal) window.jjReveal(root);
 })();
