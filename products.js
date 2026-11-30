@@ -161,7 +161,7 @@ const PRODUCTS = [
     summary:
       "25 questions that show where AI will pay off in your business, and where it won't.",
     description: [
-      "The checklist I use to start an AI conversation with a business: 25 questions about your workflows, data, and team that show where AI is likely to pay off and where it isn't worth the effort.",
+      "The checklist I use when I'm sizing up where AI could help a business: 25 questions about your workflows, data, and team that show where AI is likely to pay off and where it isn't worth the effort.",
     ],
     details: ["25 questions", "PDF"],
     price: 0,
