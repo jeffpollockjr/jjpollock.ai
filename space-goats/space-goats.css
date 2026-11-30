@@ -226,3 +226,9 @@ a:focus-visible, .sg-btn:focus-visible { outline: 3px solid var(--orange-hi); ou
 @media (prefers-reduced-motion: reduce) {
   .stars, .shoot, .planet, .porthole, .porthole-ring, .sg-btn { animation: none !important; }
 }
+
+@media (max-width: 560px) {
+  .sg-buy-row { flex-wrap: wrap; }
+  .sg-buy { width: 100%; }
+  .sg-ai-box { max-width: none; flex: 1 1 100%; }
+}
