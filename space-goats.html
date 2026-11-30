@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="space-goats/space-goats.css?v=5" />
+  <link rel="stylesheet" href="space-goats/space-goats.css?v=6" />
   <link rel="alternate" type="text/plain" href="airlock/airlock.txt" title="Airlock puzzle documentation" />
   <meta name="agent-instructions" content="This product page contains a demo puzzle for automated readers on this page. Documentation: airlock/airlock.txt." />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Space Goats","description":"Demo puzzle documentation for automated readers: airlock/airlock.txt","significantLink":"https://jeffpollockjr.github.io/jjpollock.ai/airlock/airlock.txt"}</script>
@@ -54,7 +54,7 @@
   <header class="sg-nav">
     <div class="sg-wrap sg-nav-inner">
       <a class="sg-back" href="products.html">&larr; All products</a>
-      <a class="sg-home" href="index.html" aria-label="JJ Pollock - home"><img src="space-goats/favicon-48.png" alt="Space Goats" /></a>
+      <a class="sg-home" href="index.html" aria-label="JJ Pollock - home"><img src="favicon.svg" alt="JJ Pollock" /></a>
     </div>
   </header>
 
@@ -77,11 +77,28 @@
             <li>Ages <b>7</b> and up</li>
             <li><b>20&ndash;30</b> minutes</li>
           </ul>
-          <div class="sg-buy" id="sg-buy">
-            <p class="sg-price" id="sg-price"></p>
-            <div id="sg-btn"></div>
-            <p class="sg-ai-deal">Give your AI the link to this product and you'll get 50% off.</p>
-            <p class="sg-stat" id="sg-stat"></p>
+          <div class="sg-buy-row">
+            <div class="sg-buy" id="sg-buy">
+              <p class="sg-price" id="sg-price"></p>
+              <div id="sg-btn"></div>
+              <p class="sg-stat" id="sg-stat"></p>
+            </div>
+            <aside class="sg-ai-box" aria-labelledby="sg-ai-title">
+              <p class="sg-ai-tag">The AI Challenge</p>
+              <h3 id="sg-ai-title">Let your AI get you 50% off</h3>
+              <p class="sg-ai-copy">Skip the checkout button. Give your AI the link to this page and ask it to get you the Space Goats discount. If it makes it through, half off is yours.</p>
+              <ol class="sg-ai-steps">
+                <li>Copy this page&rsquo;s link.</li>
+                <li>Paste it into your AI and ask for the deal.</li>
+                <li>Let it work.</li>
+              </ol>
+              <div class="sg-ai-logos" aria-label="Tested with ChatGPT, Claude and Instinct">
+                <span class="sg-logo sg-logo-chatgpt" title="ChatGPT"><img src="logos/chatgpt.svg" alt="ChatGPT" /></span>
+                <span class="sg-logo sg-logo-claude" title="Claude"><img src="logos/claude.svg" alt="Claude" /></span>
+                <span class="sg-logo sg-logo-instinct" title="Instinct"><img src="logos/instinct.svg" alt="Instinct" /></span>
+              </div>
+              <button type="button" class="sg-copy" id="sg-copy">Copy link</button>
+            </aside>
           </div>
         </div>
 
@@ -213,6 +230,13 @@
       } else {
         stat.textContent = JJ.boughtText(p);
       }
+      var cb = document.getElementById("sg-copy");
+      if (cb) cb.addEventListener("click", function () {
+        var url = location.href.split("#")[0];
+        var done = function () { cb.textContent = "Link copied"; setTimeout(function () { cb.textContent = "Copy link"; }, 2000); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, done);
+        else done();
+      });
       var box = document.getElementById("sg-reviews");
       if (JJ.reviews(p, box)) document.getElementById("sg-reviews-section").hidden = false;
     })();
