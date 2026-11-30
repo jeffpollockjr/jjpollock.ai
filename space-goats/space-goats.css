@@ -80,7 +80,7 @@ a { color: var(--orange-hi); }
 
 /* ---------- hero ---------- */
 .sg-hero { padding: 4rem 0 3rem; }
-.sg-hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; }
+.sg-hero-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem; align-items: center; }
 .sg-title {
   font-family: "Titan One", sans-serif; font-weight: 400;
   font-size: clamp(4rem, 11vw, 7.5rem); line-height: 0.92; letter-spacing: 0.01em;
@@ -98,7 +98,7 @@ a { color: var(--orange-hi); }
 .sg-price { font-family: "Titan One", sans-serif; font-size: 2.2rem; line-height: 1; color: var(--text); }
 .sg-price.soon { font-size: 1.1rem; color: var(--muted); font-family: "Nunito", sans-serif; font-weight: 800; }
 .sg-stat { color: var(--muted); font-size: 0.92rem; font-weight: 700; }
-.sg-ai-deal { color: var(--orange-hi); font-size: 1rem; font-weight: 800; max-width: 30ch; }
+.sg-ai-deal-unused { color: var(--orange-hi); font-size: 1rem; font-weight: 800; max-width: 30ch; }
 .sg-stat strong { color: var(--orange-hi); font-family: "Titan One", sans-serif; font-weight: 400; font-size: 1.2rem; }
 .sg-btn {
   display: inline-block; text-decoration: none; text-align: center;
@@ -202,8 +202,27 @@ a:focus-visible, .sg-btn:focus-visible { outline: 3px solid var(--orange-hi); ou
   .acard { width: 160px; }
   .action-cards { height: 300px; }
   .sg-buy { width: 100%; }
+  .sg-ai-box { max-width: none; flex-basis: 100%; }
+  .sg-buy-row { flex-wrap: wrap; }
   .sg-btn { width: 100%; }
 }
+
+/* ---------- AI challenge box ---------- */
+.sg-buy-row { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 1rem; }
+.sg-ai-box { flex: 1 1 250px; max-width: 340px; min-width: 0; background: var(--panel); border: 2px solid var(--edge); border-radius: 22px; padding: 1.3rem 1.5rem; backdrop-filter: blur(6px); box-shadow: 0 0 40px rgba(245, 166, 35, 0.14); display: flex; flex-direction: column; gap: 0.6rem; }
+.sg-ai-tag { font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.72rem; color: var(--orange-hi); }
+.sg-ai-box h3 { font-family: "Titan One", sans-serif; font-weight: 400; font-size: 1.3rem; line-height: 1.15; color: var(--text); }
+.sg-ai-copy { color: #d8d0f5; font-size: 0.95rem; }
+.sg-ai-steps { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: 0.9rem; font-weight: 700; }
+.sg-ai-logos { display: flex; gap: 0.6rem; margin-top: 0.2rem; }
+.sg-logo { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; border: 1.5px solid rgba(255, 255, 255, 0.18); overflow: hidden; }
+.sg-logo img { width: 24px; height: 24px; display: block; }
+.sg-logo-chatgpt { background: #10a37f; }
+.sg-logo-claude { background: #1f1b2e; }
+.sg-logo-instinct { background: #f3efe9; }
+.sg-logo-instinct img { width: 100%; height: 100%; object-fit: cover; }
+.sg-copy { align-self: flex-start; font: inherit; font-weight: 800; font-size: 0.88rem; color: var(--text); background: transparent; border: 1.5px solid var(--edge); border-radius: 999px; padding: 0.4rem 1rem; cursor: pointer; }
+.sg-copy:hover { color: var(--orange-hi); border-color: var(--orange-hi); }
 @media (prefers-reduced-motion: reduce) {
   .stars, .shoot, .planet, .porthole, .porthole-ring, .sg-btn { animation: none !important; }
 }
