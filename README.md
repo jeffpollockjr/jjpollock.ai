@@ -8,7 +8,7 @@ Dark, Linear-style theme (colors are variables at the top of `styles.css`).
 
 - `index.html` - home: hero, product window, featured tiles
 - `about.html` - who I am
-- `portfolio.html` - selected projects (Preferred Hands, Space Goats, AI Consulting)
+- `portfolio.html` - selected projects (Preferred Hands, Space Goats, AI projects)
 - `products.html` - the product list, with filter chips
 - `product.html?p=SLUG` - the page for any product, built from `products.js`
 - `space-goats.html` - the Space Goats product page (space theme, styles in `space-goats/`)
