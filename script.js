@@ -138,7 +138,7 @@ var JJ = (function () {
   function priceText(p) {
     if (p.price === 0) return "Free";
     if (typeof p.price === "number") return money(p.price);
-    return "Price coming soon";
+    return "Coming soon";
   }
 
   function stripeReady(p) {
@@ -152,7 +152,7 @@ var JJ = (function () {
       if (p.file) {
         a = el("a", cls, "Download free");
         a.href = p.file;
-        a.setAttribute("download", "");
+        a.setAttribute("download", String(p.file).split("/").pop().replace(/^\d+-/, ""));
       } else {
         a = el("span", cls + " is-disabled", "Download coming soon");
         a.setAttribute("aria-disabled", "true");
@@ -163,7 +163,7 @@ var JJ = (function () {
       a.target = "_blank";
       a.rel = "noopener";
     } else {
-      a = el("span", cls + " is-disabled", "Checkout opens soon");
+      a = el("span", cls + " is-disabled", "Coming soon");
       a.setAttribute("aria-disabled", "true");
     }
     if (a.tagName === "A") {
@@ -363,7 +363,7 @@ var JJ = (function () {
     stat.textContent = JJ.boughtText(p);
   }
   buy.appendChild(stat);
-  if (!JJ.isFree(p)) buy.appendChild(JJ.el("p", "buy-note", "Secure checkout with Stripe."));
+  if (!JJ.isFree(p) && typeof p.stripeLink === "string") buy.appendChild(JJ.el("p", "buy-note", "Secure checkout with Stripe."));
 
   main.setAttribute("data-reveal", "");
   buy.setAttribute("data-reveal", ""); buy.style.setProperty("--i", "2");
